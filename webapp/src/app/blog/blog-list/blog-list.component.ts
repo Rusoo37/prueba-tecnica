@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { BlogService, BlogPost } from '../blog.service';
+import { BlogService, BlogPost, BlogComment } from '../blog.service';
 
 @Component({
   selector: 'app-blog-list',
@@ -18,6 +18,9 @@ export class BlogListComponent implements OnInit {
   editingPostId: number | null = null;
   editingPost: Partial<BlogPost> = {};
   expandedPostIds: Set<number> = new Set();
+
+  commentsMap: Map<number, BlogComment[]> = new Map();        // Un mapa para almacenar comentarios por ID de posteo
+  newComment: { [key: number]: { content: string } } = {};    // Comentario nuevo por ID de posteo
 
   constructor(private blogService: BlogService) {}
 
@@ -37,13 +40,38 @@ export class BlogListComponent implements OnInit {
       }
     });
   }
-
   toggleExpand(id: number): void {
     if (this.expandedPostIds.has(id)) {
       this.expandedPostIds.delete(id);
     } else {
       this.expandedPostIds.add(id);
+      this.loadComments(id);
+      if (!this.newComment[id]) {
+        this.newComment[id] = { content: '' }; // Inicializamos el contenido del comentario en vacio
+      }
     }
+  }
+
+  // Funcion para cargar comentarios
+  loadComments(postId: number): void {
+    this.blogService.getComments(postId).subscribe({
+      next: (comments) => this.commentsMap.set(postId, comments),
+      error: (err) => console.error('Error loading comments', err)
+    });
+  }
+
+  // Funcion para enviar un nuevo comentario
+  submitComment(postId: number): void {
+    const commentData = this.newComment[postId];
+    if (!commentData.content) return;
+
+    this.blogService.addComment(postId, { content: commentData.content }).subscribe({
+      next: () => {
+        this.newComment[postId] = { content: '' };
+        this.loadComments(postId);
+      },
+      error: (err) => alert('Error saving comment')
+    });
   }
 
   isExpanded(id: number): boolean {

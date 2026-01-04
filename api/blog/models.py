@@ -13,8 +13,13 @@ class BlogPost(models.Model):
     def __str__(self):
         return self.title
 
+""" 
+    Se agrego la linea post = models.ForeignKey(BlogPost, related_name='comments', on_delete=models.CASCADE)
+    para vincular cada comentario a un posteo específico.
+"""
 
 class Comment(models.Model):
+    post = models.ForeignKey(BlogPost, related_name='comments', on_delete=models.CASCADE)
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 

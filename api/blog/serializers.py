@@ -7,11 +7,17 @@ class BlogPostSerializer(serializers.ModelSerializer):
         model = BlogPost
         fields = ['id', 'title', 'content', 'created_at', 'updated_at']
 
+""" 
+    Se agrego el read_only_fields = ['post'] para que solo
+    sea de lectura el campo post y no se intente setearr
+    manualmente al crear un comentario.
+"""
 
 class CommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comment
         fields = ['id', 'content', 'created_at', 'post']
+        read_only_fields = ['post']
 
 
 class CategorySerializer(serializers.ModelSerializer):

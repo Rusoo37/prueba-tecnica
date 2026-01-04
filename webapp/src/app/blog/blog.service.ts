@@ -10,6 +10,15 @@ export interface BlogPost {
   updated_at: string;
 }
 
+/* Creo la interfaz para los comentarios */
+export interface BlogComment {
+  id: number;
+  post_id: number;
+  author: string;
+  content: string;
+  created_at: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -37,5 +46,14 @@ export class BlogService {
   deletePost(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/posts/${id}/`);
   }
-}
 
+  /* Funciones para traer comentarios y añadir comentarios */
+  
+  getComments(postId: number) {
+    return this.http.get<BlogComment[]>(`${this.apiUrl}/posts/${postId}/comments/`); 
+  }
+
+  addComment(postId: number, comment: Partial<BlogComment>) {
+    return this.http.post<BlogComment>(`${this.apiUrl}/posts/${postId}/comments/`, comment);
+  }
+}

@@ -16,27 +16,58 @@
     <div class="posts-grid">
       <div *ngFor="let post of filteredPosts" class="post-card">
         <div *ngIf="editingPostId !== post.id">
-          <h3>{{ post.title }}</h3>
-          <p class="post-content" *ngIf="!isExpanded(post.id)">
-            {{ post.content | slice:0:150 }}...
-          </p>
-          <p class="post-content expanded" *ngIf="isExpanded(post.id)">
-            {{ post.content }}
-          </p>
-          <div class="post-meta">
-            <span>Created: {{ post.created_at | date:'short' }}</span>
-            <span *ngIf="post.updated_at !== post.created_at">
-              Updated: {{ post.updated_at | date:'short' }}
-            </span>
-          </div>
-          <div class="post-actions">
-            <button (click)="toggleExpand(post.id)" class="btn btn-sm btn-primary">
-              {{ isExpanded(post.id) ? 'Collapse' : 'Open' }}
-            </button>
-            <button (click)="startEdit(post)" class="btn btn-sm btn-secondary">Edit</button>
-            <button (click)="deletePost(post.id)" class="btn btn-sm btn-danger">Delete</button>
-          </div>
+    <h3>{{ post.title }}</h3>
+    <p class="post-content" *ngIf="!isExpanded(post.id)">
+      {{ post.content | slice:0:150 }}...
+    </p>
+    <p class="post-content expanded" *ngIf="isExpanded(post.id)">
+      {{ post.content }}
+    </p>
+    <div class="post-meta">
+      <span>Created: {{ post.created_at | date:'short' }}</span>
+      <span *ngIf="post.updated_at !== post.created_at">
+        Updated: {{ post.updated_at | date:'short' }}
+      </span>
+    </div>
+    <div class="post-actions">
+      <button (click)="toggleExpand(post.id)" class="btn btn-sm btn-primary">
+        {{ isExpanded(post.id) ? 'Collapse' : 'Open' }}
+      </button>
+      <button (click)="startEdit(post)" class="btn btn-sm btn-secondary">Edit</button>
+      <button (click)="deletePost(post.id)" class="btn btn-sm btn-danger">Delete</button>
+    </div>
+    
+    <!-- Parte de comentarios -->
+    
+    <div class="comments-section" *ngIf="isExpanded(post.id)">
+      <hr>
+      <h4>Comments</h4>
+      <div class="comments-list">
+        <div *ngFor="let comment of commentsMap.get(post.id)" class="comment-item">
+          <strong>{{ comment.author }}</strong>
+          <p>{{ comment.content }}</p>
+          <small>{{ comment.created_at | date:'short' }}</small>
         </div>
+        <p *ngIf="!commentsMap.get(post.id)?.length" class="no-comments">
+          No comments yet.
+        </p>
+      </div>
+      <div class="comment-form">
+        <h5>Add a comment</h5>
+        <textarea 
+          [(ngModel)]="newComment[post.id].content" 
+          placeholder="Write a comment..." 
+          class="form-control mb-2" 
+          rows="2"></textarea>
+        <button 
+          (click)="submitComment(post.id)" 
+          class="btn btn-sm btn-primary"
+          [disabled]="!newComment[post.id].content">
+          Post Comment
+        </button>
+      </div>
+    </div>
+  </div>
         
         <div *ngIf="editingPostId === post.id" class="edit-form">
           <form (ngSubmit)="saveEdit()">
