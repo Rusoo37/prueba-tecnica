@@ -28,6 +28,25 @@
         class="form-control"></textarea>
     </div>
 
+    <!-- Eleccion de categorias -->
+
+    <div class="form-group">
+      <label>Select Categories</label>
+      <div class="category-grid">
+        <div *ngFor="let cat of availableCategories" class="category-checkbox">
+          <input 
+            type="checkbox" 
+            [id]="'cat-' + cat.id" 
+            (change)="onCategoryChange(cat.id, $event)"
+            [checked]="post.categories?.includes(cat.id)">
+          <label [for]="'cat-' + cat.id" class="category-label">
+            {{ cat.name }}
+          </label>
+        </div>
+      </div>
+      <small class="text-muted">You can select multiple categories for this post.</small>
+    </div>
+
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">Create</button>
       <button type="button" (click)="cancel()" class="btn">Cancel</button>

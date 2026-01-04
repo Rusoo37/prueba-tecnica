@@ -6,6 +6,8 @@ export interface BlogPost {
   id: number;
   title: string;
   content: string;
+  categories: number[];             // Id de categorías asociadas
+  category_details?: Category[];    // Categorías detalladas
   created_at: string;
   updated_at: string;
 }
@@ -17,6 +19,12 @@ export interface BlogComment {
   author: string;
   content: string;
   created_at: string;
+}
+
+/* Creo la interfaz para las categorías */
+export interface Category {
+  id: number;
+  name: string;
 }
 
 @Injectable({
@@ -55,5 +63,9 @@ export class BlogService {
 
   addComment(postId: number, comment: Partial<BlogComment>) {
     return this.http.post<BlogComment>(`${this.apiUrl}/posts/${postId}/comments/`, comment);
+  }
+  /* Funciones para traer categorías */
+  getCategories(): Observable<Category[]> {
+    return this.http.get<Category[]>(`${this.apiUrl}/categories/`);
   }
 }

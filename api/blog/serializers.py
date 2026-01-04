@@ -1,11 +1,23 @@
 from rest_framework import serializers
 from .models import BlogPost, Comment, Category
 
+class CategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = ['id', 'name']
 
 class BlogPostSerializer(serializers.ModelSerializer):
+    """ Agregamos el campo categories para manejar multiples categorias por posteo """
+    categories = serializers.PrimaryKeyRelatedField(
+        queryset=Category.objects.all(), 
+        many=True, 
+        required=False
+    )
+    """ También agregamos un campo adicional para devolver los detalles de las categorías """
+    category_details = CategorySerializer(source='categories', many=True, read_only=True)
     class Meta:
         model = BlogPost
-        fields = ['id', 'title', 'content', 'created_at', 'updated_at']
+        fields = ['id', 'title', 'content', 'categories', 'category_details', 'created_at', 'updated_at']
 
 """ 
     Se agrego el read_only_fields = ['post'] para que solo
@@ -19,9 +31,4 @@ class CommentSerializer(serializers.ModelSerializer):
         fields = ['id', 'content', 'created_at', 'post']
         read_only_fields = ['post']
 
-
-class CategorySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Category
-        fields = ['id', 'name']
 

@@ -1,9 +1,13 @@
 from django.db import models
 
-
+""" 
+    Se agrego la linea categories = models.ManyToManyField('Category', related_name='posts', blank=True)
+    para permitir asignar multiples categorias a un posteo.
+"""
 class BlogPost(models.Model):
     title = models.CharField(max_length=200)
     content = models.TextField()
+    categories = models.ManyToManyField('Category', related_name='posts', blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -17,7 +21,6 @@ class BlogPost(models.Model):
     Se agrego la linea post = models.ForeignKey(BlogPost, related_name='comments', on_delete=models.CASCADE)
     para vincular cada comentario a un posteo específico.
 """
-
 class Comment(models.Model):
     post = models.ForeignKey(BlogPost, related_name='comments', on_delete=models.CASCADE)
     content = models.TextField()

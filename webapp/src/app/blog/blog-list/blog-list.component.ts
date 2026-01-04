@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { BlogService, BlogPost, BlogComment } from '../blog.service';
+import { BlogService, BlogPost, BlogComment, Category } from '../blog.service';
 
 @Component({
   selector: 'app-blog-list',
@@ -21,11 +21,13 @@ export class BlogListComponent implements OnInit {
 
   commentsMap: Map<number, BlogComment[]> = new Map();        // Un mapa para almacenar comentarios por ID de posteo
   newComment: { [key: number]: { content: string } } = {};    // Comentario nuevo por ID de posteo
+  availableCategories: Category[] = [];                       // Categorías disponibles 
 
   constructor(private blogService: BlogService) {}
 
   ngOnInit(): void {
     this.loadPosts();
+    this.loadCategories();                                    // Al iniciar tambien cargamos las categorías    
   }
 
   loadPosts(): void {
@@ -40,6 +42,31 @@ export class BlogListComponent implements OnInit {
       }
     });
   }
+
+  /* Cargamos las categorías disponibles */
+
+  loadCategories(): void {
+    this.blogService.getCategories().subscribe({
+      next: (cats) => this.availableCategories = cats,
+      error: (err) => console.error('Error loading categories', err)
+    });
+  }
+
+  /* Manejador de cambio en la selección de categorías durante edición */
+  
+  onCategoryEditChange(categoryId: number, event: Event): void {
+    const checkbox = event.target as HTMLInputElement;
+    if (!this.editingPost.categories) {
+      this.editingPost.categories = [];
+    }
+
+    if (checkbox.checked) {
+      this.editingPost.categories.push(categoryId);
+    } else {
+      this.editingPost.categories = this.editingPost.categories.filter(id => id !== categoryId);
+    }
+  }
+
   toggleExpand(id: number): void {
     if (this.expandedPostIds.has(id)) {
       this.expandedPostIds.delete(id);

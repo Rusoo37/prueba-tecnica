@@ -23,6 +23,19 @@
     <p class="post-content expanded" *ngIf="isExpanded(post.id)">
       {{ post.content }}
     </p>
+    <!-- Categorias -->
+    <div class="post-categories">
+      <ng-container *ngIf="post.category_details && post.category_details.length > 0; else noCats">
+        <span *ngFor="let cat of post.category_details" class="badge">
+          {{ cat.name }}
+        </span>
+      </ng-container>
+
+      <ng-template #noCats>
+        <span class="badge badge-empty">No categories</span>
+      </ng-template>
+    </div>
+
     <div class="post-meta">
       <span>Created: {{ post.created_at | date:'short' }}</span>
       <span *ngIf="post.updated_at !== post.created_at">
@@ -69,6 +82,8 @@
     </div>
   </div>
         
+        <!-- Edicion de posteo -->
+
         <div *ngIf="editingPostId === post.id" class="edit-form">
           <form (ngSubmit)="saveEdit()">
             <div class="form-group">
@@ -90,6 +105,21 @@
                 rows="6"
                 required
                 class="form-control"></textarea>
+            </div>
+
+            <!-- Elección de categorías en edicion -->
+            <div class="form-group">
+              <label>Edit Categories</label>
+              <div class="category-grid-edit">
+                <div *ngFor="let cat of availableCategories" class="category-checkbox">
+                  <input 
+                    type="checkbox" 
+                    [id]="'edit-cat-' + post.id + '-' + cat.id"
+                    [checked]="editingPost.categories?.includes(cat.id)"
+                    (change)="onCategoryEditChange(cat.id, $event)">
+                  <label [for]="'edit-cat-' + post.id + '-' + cat.id">{{ cat.name }}</label>
+                </div>
+              </div>
             </div>
             <div class="form-actions">
               <button type="submit" class="btn btn-sm btn-primary">Save</button>

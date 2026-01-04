@@ -202,3 +202,37 @@ textarea.form-control {
 .mb-2 {
   margin-bottom: 8px;
 }
+
+/* CSS para las categorías */
+
+.badge {
+  display: inline-block;
+  padding: 0.35em 0.65em;
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: 0.25rem;
+  background-color: #007bff; /* Azul */
+  margin-right: 5px;
+  margin-bottom: 5px;
+}
+
+.category-grid-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 10px;
+  background: #eee;
+  border-radius: 4px;
+}
+.badge-empty {
+  background-color: #f0f0f0; 
+  color: #888;              
+  border: 1px dashed #ccc;             
+  font-style: italic;
+}

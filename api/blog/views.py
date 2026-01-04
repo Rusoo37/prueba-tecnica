@@ -1,8 +1,8 @@
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from .models import BlogPost, Comment
-from .serializers import BlogPostSerializer, CommentSerializer
+from .models import BlogPost, Comment, Category
+from .serializers import BlogPostSerializer, CommentSerializer, CategorySerializer
 
 """ 
     Se agrego el método comments para manejar
@@ -32,3 +32,8 @@ class BlogPostViewSet(viewsets.ModelViewSet):
                 serializer.save(post=post)
                 return Response(serializer.data, status=status.HTTP_201_CREATED)
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+""" Vista para manejar las categorías """
+class CategoryViewSet(viewsets.ModelViewSet):
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
