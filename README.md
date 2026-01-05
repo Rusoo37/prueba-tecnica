@@ -1,121 +1,39 @@
-# Challenge Técnico - Full Stack Trainee
+# Challenge plataforma tradespark
 
-## Descripción
 
-Este proyecto es un challenge técnico para evaluar habilidades full-stack. El proyecto base incluye una aplicación de blog con operaciones CRUD básicas y filtrado client-side ya implementado.
+### Inciso 1
 
-## Requisitos Previos
+Lo que realicé en el primer inciso fue implementar el sistema de comentarios de cada post. Antes que nada, leí el proyecto, vi de qué se trataba, qué arquitecturas tenía y demás.
+Primero que nada, aproveché la estructura Comment con content y created_at; además, agregué post como clave foránea para poder saber a qué posteo pertenece. Segundo, modifiqué el serializer para convertir de JSON a Django y viceversa. Luego, en views.py agregué una función para hacer el GET o POST de comentarios. Al tocar la base de datos, tuve que hacer los comandos: 
 
-- Docker
-- Docker Compose
-- Cuenta en GitHub o GitLab (para tu repositorio público)
+    python3 manage.py makemigrations
+    python3 manage.py migrate
 
-## Configuración
+para que la BD esté actualizada.
+Y, finalizando, en la parte del frontend hice el getComment y postComment, que lo manda al back.
 
-1. **Clonar este repositorio** (OBLIGATORIO):
-   ```bash
-   git clone https://gitlab.com/BrunoGuidi/challenge-plataforma-tradespark.git
-   cd challenge-plataforma-tradespark
-   ```
-   - **Importante**: Usa `git clone` (NO descargues como ZIP ni uses `git clone --depth 1`)
-   - Esto preserva todo el historial de commits necesario para la evaluación
+### Inciso 2
 
-2. Ejecutar el siguiente comando en la raíz del proyecto:
+Ya comprendido el proyecto, en la parte del backend modifiqué apenas el models.py, agregando categorías al BlogPost. También agregué una vista en views.py para tener las categorías y una URL para obtenerlas.
+Desde el frontend, agregué la interfaz de categorías, el getCategorias, y la carga de categorías al crear un posteo o al estar editando, respetando el CSS que genera un estilo de tags.
+Las tres categorías las agregué vía consola:
 
-```bash
-docker compose up -d
-```
+    python3 manage.py shell
 
-Esto iniciará:
-- API Django REST Framework en `http://localhost:8000`
-- Aplicación Angular en `http://localhost:4200`
+y luego:
 
-El proyecto estará funcionando completamente después de este paso.
+    from blog.models import Category
+    Category.objects.create(name="Tecnología")
+    Category.objects.create(name="Programación")
+    Category.objects.create(name="Angular")
+    exit()
 
-### Comandos Docker Útiles
+### Inciso 3
 
-- **Iniciar contenedores (en segundo plano)**: `docker compose up -d`
-- **Detener contenedores**: `docker compose stop`
-- **Iniciar contenedores**: `docker compose start`
-- **Reiniciar contenedores**: `docker compose restart`
-- **Detener y eliminar contenedores**: `docker compose down`
-- **Ver logs**: `docker compose logs -f`
+Y, por último, desde el backend hice el filtrado por título o contenido. Del lado de la lógica, saqué el filtrado y el getPost lo pasa al back con el término a buscar si es que se está filtrando.
+Lo mismo con el frontend: el loadPosts solo trae los posteos ya filtrados desde el back, y el filterPosts solo llama a loadPosts nuevos, retirándose de la edición y colapsando todos los ítems.
 
-**Nota importante**: Si realizas cambios en los modelos de Django, necesitas reiniciar el contenedor de la API:
-```bash
-docker compose restart api
-```
+## Conclusión
 
-## Estructura del Proyecto
-
-- `api/`: Backend Django REST Framework
-- `webapp/`: Frontend Angular
-
-## Estado Actual del Proyecto
-
-El proyecto base incluye:
-
-- **CRUD completo** de posts
-- **Filtrado client-side**: búsqueda por título y contenido
-- **Base de datos pre-configurada**: SQLite con aproximadamente 50 posts y 10 categorías para facilitar el desarrollo y testing
-- **Archivos SQL disponibles**: 
-  - `posts_inserts.sql`: Script SQL para insertar posts adicionales si necesitas más datos de prueba
-  - `categories_inserts.sql`: Script SQL para insertar las 10 categorías predefinidas
-- **Modelos secundarios**: 
-  - `Comment`: modelo básico con estructura (`id`, `content`, `created_at`)
-  - `Category`: modelo básico con estructura (`id`, `name`)
-
-## Requisitos a Implementar
-
-Debes implementar **tres requerimientos obligatorios**:
-
-### 1. Sistema de Comentarios
-
-Implementa un sistema de comentarios donde cada post puede tener múltiples comentarios asociados. Los usuarios deben poder crear comentarios para cada post y visualizarlos en la vista de detalle.
-
-**Consideraciones técnicas:**
-- Establece la relación apropiada entre Comment y BlogPost
-- Debe soportar operaciones CRUD básicas para comentarios
-
-**Modelo proporcionado**: `Comment` con estructura básica (campos `content` y `created_at`)
-
-### 2. Sistema de Categorías
-
-Implementa un sistema de categorías donde cada post puede pertenecer a múltiples categorías. Las categorías deben poder ser seleccionadas al crear o editar un post, y deben ser visualizadas tanto en la lista de posts como en la vista de detalle.
-
-**Consideraciones técnicas:**
-- Establece la relación apropiada entre BlogPost y Category
-- El frontend debe permitir selección múltiple de categorías
-- Las categorías deben tener una representación visual clara (tags, badges, etc.)
-
-**Modelo proporcionado**: `Category` con estructura básica (campo `name`)
-
-### 3. Transformar Filtrado a server-side
-
-Actualmente, el filtrado se realiza client-side: todos los posts se obtienen y se filtran en el frontend. Transforma esta funcionalidad para que el filtrado se realice server-side, manteniendo la funcionalidad de la interfaz existente.
-
-**Consideraciones técnicas:**
-- El backend debe soportar parámetros de query para filtrado
-- El frontend debe actualizar su lógica para trabajar con datos filtrados del servidor
-
-## Entregables
-
-1. Código completo implementando los tres requerimientos
-2. El proyecto debe funcionar correctamente con `docker compose up -d`
-3. Documentación breve de las decisiones de diseño (opcional pero valorado)
-
-## Proceso de Entrega
-
-1. **Desarrollo**: Implementa los requerimientos en tu repositorio local
-2. **Crear repositorio remoto**: Crea un repositorio vacío en GitHub o GitLab
-3. **Push a tu repositorio remoto**:
-   ```bash
-   git remote add origin <URL-de-tu-repositorio>
-   git push -u origin --all
-   ```
-   - Esto subirá todo el historial de commits (incluyendo los originales) a tu repositorio
-4. **Repositorio público**: Asegúrate de que tu repositorio sea público
-5. **Notificación**: Envía un email cuando el challenge esté completado con el siguiente formato:
-   - **Para**: tech@tradespark.la
-   - **Asunto**: `<Tu nombre> - Challenge técnico plataforma`
-   - **Cuerpo**: `<URL del repositorio>`
+Este trabajo me ayudó a familiarizarme con el ORM, que es una tecnología vista teóricamente en la facultad, pero sin práctica, y que hace que la parte del backend sea más fácil para el desarrollo, aunque perdiendo el refinamiento de queries complejas.
+Por otro lado, hablando del frontend, comprendí la tecnología Angular, que se me hizo llevadera de aprender y entender con los temas provistos. Desde mi lado, estoy muy contento por lo que conseguí: llevar adelante la mejora de un proyecto básico en tan solo unos días, comprendiendo los temas abordados.
