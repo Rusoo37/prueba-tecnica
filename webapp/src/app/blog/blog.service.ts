@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface BlogPost {
@@ -35,8 +35,18 @@ export class BlogService {
 
   constructor(private http: HttpClient) {}
 
-  getPosts(): Observable<BlogPost[]> {
+  /* getPosts(): Observable<BlogPost[]> {
     return this.http.get<BlogPost[]>(`${this.apiUrl}/posts/`);
+  } */
+
+  /* Cambio el getPosts para poder filtrar si es que hay algun termino de busqueda */
+
+  getPosts(searchTerm?: string): Observable<BlogPost[]> {
+    let params = new HttpParams();
+    if (searchTerm) {
+      params = params.set("search", searchTerm);               // El nombre "search" debe coincidir con el de views.py
+    }
+    return this.http.get<BlogPost[]>(`${this.apiUrl}/posts/`, { params });
   }
 
   getPost(id: number): Observable<BlogPost> {

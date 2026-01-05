@@ -30,7 +30,7 @@ export class BlogListComponent implements OnInit {
     this.loadCategories();                                    // Al iniciar tambien cargamos las categorías    
   }
 
-  loadPosts(): void {
+  /* loadPosts(): void {
     this.blogService.getPosts().subscribe({
       next: (posts) => {
         this.posts = posts;
@@ -41,14 +41,28 @@ export class BlogListComponent implements OnInit {
         alert('Error loading posts. Please try again.');
       }
     });
-  }
+  } */
+
+  /* Cambio el loadPosts para poder filtrar si es que hay algun termino de busqueda en el backend */
+
+  loadPosts(search: string = ""): void {
+    this.blogService.getPosts(search).subscribe({
+    next: (posts) => {
+      this.filteredPosts = posts; 
+      // Saque la linea this.posts = post ya que el filtrado lo hace en el back
+    },
+    error: (error) => {
+      console.error("Error loading posts:", error);
+    }
+  });
+}
 
   /* Cargamos las categorías disponibles */
 
   loadCategories(): void {
     this.blogService.getCategories().subscribe({
       next: (cats) => this.availableCategories = cats,
-      error: (err) => console.error('Error loading categories', err)
+      error: (err) => console.error("Error loading categories", err)
     });
   }
 
@@ -74,7 +88,7 @@ export class BlogListComponent implements OnInit {
       this.expandedPostIds.add(id);
       this.loadComments(id);
       if (!this.newComment[id]) {
-        this.newComment[id] = { content: '' }; // Inicializamos el contenido del comentario en vacio
+        this.newComment[id] = { content: "" }; // Inicializamos el contenido del comentario en vacio
       }
     }
   }
@@ -94,10 +108,10 @@ export class BlogListComponent implements OnInit {
 
     this.blogService.addComment(postId, { content: commentData.content }).subscribe({
       next: () => {
-        this.newComment[postId] = { content: '' };
+        this.newComment[postId] = { content: "" };
         this.loadComments(postId);
       },
-      error: (err) => alert('Error saving comment')
+      error: (err) => alert("Error saving comment")
     });
   }
 
@@ -150,7 +164,7 @@ export class BlogListComponent implements OnInit {
     }
   }
 
-  filterPosts(): void {
+  /* filterPosts(): void {
     this.cancelEdit();
     this.collapseAll();
     if (!this.searchTerm.trim()) {
@@ -162,6 +176,15 @@ export class BlogListComponent implements OnInit {
         post.content.toLowerCase().includes(term)
       );
     }
+  } */
+  
+  /* Cambio el filterPosts para usar el searchTerm en la llamada al backend */
+  
+  filterPosts(): void {
+    this.cancelEdit();
+    this.collapseAll();
+    // Llamo al server con el termino actual de busqueda
+    this.loadPosts(this.searchTerm);
   }
 }
 
